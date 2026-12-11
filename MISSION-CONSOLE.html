@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Station Nocturne - Mission Console</title>
+<style>
+:root{--cy:#7ee7ff;--am:#ffd166;--rd:#ff5d73;--gr:#5ee6a0;--ln:#2c3d72}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;color:#dce6ff;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse at 50% 110%,#1b2a66 0,#0a1030 45%,#03040d 100%);overflow-x:hidden}
+#stars{position:fixed;inset:0;z-index:0}
+#planet{position:fixed;left:50%;width:220vw;height:220vw;margin-left:-110vw;top:calc(100vh - 10vh - var(--rise,0vh));border-radius:50%;z-index:1;overflow:hidden;transition:top 3s ease;
+background:radial-gradient(circle at 50% 0,#8fe0ff 0,#2f86e8 .6%,#1650b4 4%,#0c2a74 14%,#06123a 40%,#02040f 70%);box-shadow:0 -6px 50px 8px #5bbcff77,0 -2px 12px 2px #bfeaff}
+#planet:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 38%,#ffffff1c 50%,transparent 62%);background-size:200% 100%;animation:drift 38s linear infinite}
+@keyframes drift{to{background-position:-200% 0}}
+body.alert:after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;box-shadow:inset 0 0 130px 25px #ff1f3d88;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+body.quake #app{animation:quake .7s}
+@keyframes quake{10%{transform:translate(-6px,3px)}30%{transform:translate(7px,-4px)}50%{transform:translate(-5px,-3px)}70%{transform:translate(4px,4px)}90%{transform:translate(-2px,1px)}}
+#app{position:relative;z-index:3;max-width:1000px;margin:auto;padding:12px 16px 40px}
+#hud{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#0b1230cc;border:1px solid var(--ln);border-radius:14px;padding:10px 16px;backdrop-filter:blur(4px)}
+.logo{font-weight:800;letter-spacing:.2em;color:var(--cy);font-size:18px;text-shadow:0 0 12px #7ee7ff88;animation:flick 6s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.5}95%{opacity:1}97%{opacity:.6}}
+#clock{font:800 40px ui-monospace,Consolas,monospace;color:var(--am);text-shadow:0 0 14px #ffd16688}
+.meter{flex:1 1 130px;font-size:11px;letter-spacing:.1em;color:#9fb2e8}
+.bar{height:12px;background:#17224a;border-radius:7px;overflow:hidden;margin-top:3px}
+#fill{height:100%;width:100%;background:linear-gradient(90deg,#ff5d73,#ffd166,#5ee6a0);background-size:300% 100%;transition:width .5s linear}
+#alt{font-family:ui-monospace,Consolas,monospace;color:var(--cy);font-size:14px}
+button{cursor:pointer;font-weight:800;border:0;border-radius:9px;padding:10px 16px;background:var(--cy);color:#05101f;letter-spacing:.06em;transition:transform .1s,box-shadow .2s}
+button:hover{box-shadow:0 0 18px #7ee7ffaa}button:active{transform:scale(.96)}
+#mute{background:#17224a;color:#9fb2e8;padding:8px 10px}
+.hall{position:relative;margin-top:18px;padding:22px 12px 14px;border-radius:16px;border:1px solid var(--ln);overflow-x:auto;
+background:repeating-linear-gradient(90deg,#0c1432 0 58px,#0a1128 58px 60px),linear-gradient(#0d1636,#070b1c)}
+.hall:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#9fe9ff 0 40px,transparent 40px 90px);opacity:.7;animation:lights 4s infinite}
+@keyframes lights{0%,90%,100%{opacity:.75}93%{opacity:.2}96%{opacity:.8}}
+#doors{display:flex;gap:16px;justify-content:center;min-width:640px}
+.door{flex:1 1 130px;max-width:170px;cursor:pointer;text-align:center;position:relative}
+.plate{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#9fb2e8;margin-bottom:6px}
+.frame{position:relative;height:200px;background:#111a38;border:3px solid #3a4a7d;border-radius:12px 12px 4px 4px;transition:box-shadow .3s,transform .2s}
+.door:hover .frame{transform:translateY(-3px)}
+.door.sel .frame{box-shadow:0 0 0 3px var(--cy),0 0 34px #7ee7ff55}
+.gap{position:absolute;inset:24px 10px 10px;overflow:hidden;border-radius:4px;background:#050912}
+.behind{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;background:radial-gradient(circle at 50% 62%,#6ef0b466,#091a26 72%)}
+.door.open .behind span{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.08)}}
+.panel{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#27325a,#3b4876 50%,#27325a);transition:transform 1.3s cubic-bezier(.7,0,.2,1)}
+.panel.l{left:0;border-right:2px solid #070b18}.panel.r{right:0;border-left:2px solid #070b18}
+.panel:before{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(-45deg,#ffd166 0 8px,#1b1f2e 8px 16px);opacity:.9}
+.panel:after{content:"";position:absolute;left:8px;right:8px;top:12px;height:3px;background:#0b1024;box-shadow:0 14px 0 #0b1024,0 28px 0 #0b1024}
+.door.open .l{transform:translateX(-102%)}.door.open .r{transform:translateX(102%)}
+.lock{position:absolute;left:50%;top:50%;margin:-22px 0 0 -17px;color:#9fb2e8;transition:opacity .4s;z-index:2}
+.door.cur .lock{color:var(--am);animation:blink 1s infinite;filter:drop-shadow(0 0 6px #ffd166)}
+.door.open .lock{opacity:0}
+.lamp{position:absolute;top:6px;right:9px;width:12px;height:12px;border-radius:50%;background:var(--rd);box-shadow:0 0 10px var(--rd);z-index:3}
+.door.cur .lamp{background:var(--am);box-shadow:0 0 12px var(--am);animation:blink .9s infinite}
+.door.open .lamp{background:var(--gr);box-shadow:0 0 12px var(--gr)}
+@keyframes blink{50%{opacity:.25}}
+.door.deny .frame{animation:shake .5s;border-color:var(--rd);box-shadow:0 0 30px #ff5d73aa}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.nm{margin-top:8px;font-weight:700;font-size:13px}.state{font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#7f93c9;margin-top:2px}
+.door.open .state{color:var(--gr)}.door.cur .state{color:var(--am)}
+.floor{height:4px;margin:12px -12px 0;background:linear-gradient(90deg,transparent,#7ee7ff88,transparent)}
+.term{position:relative;margin-top:18px;background:#091226ee;border:1px solid var(--ln);border-radius:14px;padding:18px 20px;min-height:230px;overflow:hidden;box-shadow:0 0 40px #0a1a4a99 inset}
+.term:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#00000030 3px 4px)}
+.term.shake{animation:shake .5s}
+.hd{display:flex;justify-content:space-between;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.15em;color:var(--cy)}
+.hd .tag{color:var(--am)}.hd .cursor{animation:blink 1s infinite}
+.term h2{margin:8px 0;font-size:24px;color:#fff;letter-spacing:.04em}
+.story{line-height:1.6;animation:rise .6s both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+code{color:var(--am);background:#ffffff12;padding:1px 5px;border-radius:4px}
+.code{margin-top:10px;padding:10px 12px;border-left:3px solid var(--am);background:#ffd16614;border-radius:0 8px 8px 0}
+.keypad{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:2}
+input{flex:1;min-width:200px;max-width:340px;background:#04070f;color:#fff;border:2px solid #4a62ad;border-radius:9px;padding:10px 12px;font:700 17px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+input:focus{outline:0;border-color:var(--cy);box-shadow:0 0 16px #7ee7ff66}
+.msg{min-height:22px;margin-top:8px;font-weight:800;letter-spacing:.1em;color:var(--rd)}
+.okline{margin-top:14px;color:var(--gr);font-weight:800;letter-spacing:.1em}.sealedline{margin-top:14px;color:#8aa0d6}
+#gate{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#070b1af0;text-align:center;padding:16px}
+#gate h2{margin:0;color:var(--am)}#gate input{flex:none;width:300px;text-align:center}
+#gate button{font-size:18px;padding:14px 26px;animation:glow 1.6s infinite}@keyframes glow{50%{box-shadow:0 0 26px #7ee7ff}}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:20;background:#2a0e18;border:2px solid var(--rd);color:#ffd0d8;font-weight:800;letter-spacing:.1em;padding:12px 22px;border-radius:12px;transition:transform .5s}
+#toast.on{transform:translate(-50%,0)}
+#fin{position:fixed;inset:0;z-index:30;display:none;background:radial-gradient(ellipse at 50% 100%,#10246a,#02030a 70%);text-align:center}
+#fin.on{display:block;animation:fade 1s}@keyframes fade{from{opacity:0}}
+#confetti{position:absolute;inset:0;pointer-events:none}
+#pod{position:absolute;left:50%;bottom:8vh;margin-left:-40px;width:80px;animation:launch 5s 1.2s cubic-bezier(.5,0,1,.6) forwards}
+@keyframes launch{0%{transform:translateY(0)}10%{transform:translate(2px,-4px)}20%{transform:translate(-2px,-8px)}100%{transform:translateY(-135vh)}}
+.flame{transform-origin:40px 78px;animation:fl .12s infinite alternate}@keyframes fl{to{transform:scaleY(1.5)}}
+#fintxt{position:absolute;left:0;right:0;top:20vh;opacity:0;animation:show 1s 4.6s forwards}@keyframes show{to{opacity:1}}
+#fintxt h1{font-size:clamp(34px,7vw,70px);margin:0;letter-spacing:.14em;color:var(--gr);text-shadow:0 0 28px #5ee6a0aa}
+#fintxt p{font-size:18px;max-width:620px;margin:12px auto;padding:0 16px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body>
+<canvas id="stars"></canvas><div id="planet"></div><div id="toast"></div>
+<div id="app">
+<div id="hud"><div class="logo">STATION NOCTURNE</div><div id="clock">80:00</div>
+<div class="meter">OXYGEN<div class="bar"><div id="fill"></div></div></div>
+<div class="meter">ORBIT ALTITUDE<div id="alt">400 km</div></div>
+<div class="meter"><span id="crewname"></span><br><span id="prog">DOORS 0 / 5</span></div>
+<button id="mute" title="Sound on/off">SOUND OFF</button></div>
+<div class="hall"><div id="doors"></div><div class="floor"></div></div>
+<div class="term" id="term"></div>
+<p style="font-size:12px;color:#6f84bd">The doors tell the story. Your marks come from the work in your Git repository, so commit it.</p>
+</div>
+<div id="fin"><canvas id="confetti"></canvas>
+<svg id="pod" viewBox="0 0 80 110"><g class="flame"><polygon points="28,78 52,78 40,108" fill="#ffb347"/><polygon points="33,78 47,78 40,98" fill="#fff3b0"/></g><path d="M40 4C58 20 60 48 56 78H24C20 48 22 20 40 4Z" fill="#dfe8ff"/><circle cx="40" cy="38" r="9" fill="#2a6df4" stroke="#8fb0ff" stroke-width="3"/><path d="M24 62L10 82 24 78ZM56 62L70 82 56 78Z" fill="#ff5d73"/></svg>
+<div id="fintxt"><h1>POD LAUNCHED</h1><p id="finmsg"></p><p>Check that everything is committed, then call Mission Control.</p><button id="closefin">BACK TO CONSOLE</button></div></div>
+<script>
+const M=[
+{n:"The Black Box",s:"Archive - 20 pts",ic:"\uD83D\uDDC4\uFE0F",ph:"Enter the override code",h:1750889986,t:"A panicked intern saved the override code in a secret note, then deleted it. Nothing is ever truly gone in Git. Recover it from <b>History</b>, save it in <code>answers/room1.txt</code> and commit.<div class='code'><b>Door code:</b> the override code you recovered.</div>"},
+{n:"Cargo Bay Chaos",s:"Naming - 15 pts",ic:"\uD83D\uDCE6",ph:"TAG-TAG-TAG",h:3150210130,t:"Zero gravity scrambled the labels. Rename the 3 badly named files in <code>cargo/</code> and <code>comms/</code> as <code>NOC_asset_vNN_status.txt</code> (status: draft, review or approved) and commit. Then rename branch <code>Fix-Airlock</code> to <code>fix/airlock-seal</code>.<div class='code'><b>Door code:</b> each of the 3 files holds a cargo tag. Join the tags with hyphens in this order: air tank, star map, radio message.</div>"},
+{n:"The Workshop",s:"Branches - 20 pts",ic:"\uD83D\uDEE0\uFE0F",ph:"7-character commit ID",h:0,t:"The escape pod is missing two parts. Create branch <code>feature/escape-gadget</code> from main. Invent <b>your own</b> gadgets: add a <code>part04:</code> line to <code>workshop/blueprint.txt</code> and commit, then add <code>part05:</code> and commit again. Use messages like <code>add: ...</code><div class='code'><b>Door code:</b> the first 7 characters of your part05 commit ID, copied from History.</div>"},
+{n:"Two Captains",s:"Conflict - 30 pts",ic:"\u26A1",ph:"HALF-HALF",h:2851604209,t:"Captain Vega and Engineer Orion rewrote the flight plan at the same time. Merge <code>feature/captain-vega</code>, then <code>feature/engineer-orion</code>, into main. Resolve <code>bridge/flight-plan.md</code> by obeying the ship computer.<div class='code'><b>Door code:</b> Vega's key half, a hyphen, then Orion's key half. Each key half is written in the extra line that officer added.</div>"},
+{n:"Escape Pod",s:"Final Lock - 15 pts",ic:"\uD83D\uDE80",ph:"Type the launch word",h:3186572864,t:"Merge <code>feature/escape-gadget</code> into main. In <code>answers/final.txt</code> write <code>LAUNCH</code> on line 1, then your crew's own 3-line ending of the story. Commit on main and leave nothing uncommitted.<div class='code'><b>Door code:</b> the launch word.</div>"}];
+const K='noc1750889986',$=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(K+k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}};
+const hash=s=>{let v=5381;for(const c of s.toUpperCase().trim())v=(Math.imul(v,33)+c.charCodeAt(0))>>>0;return v};
+let open=+(get('open')||0),end=+(get('end')||0),sel=Math.min(open,4),muted=get('snd')!=='1',warned={};
+let ac;function beep(f,d,ty,v,dl){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+(dl||0);o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.05,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');beep(520,.2,'square',.04);beep(520,.2,'square',.04,.3);setTimeout(()=>t.classList.remove('on'),3600)}
+const doors=[];M.forEach((m,i)=>{const d=document.createElement('div');d.className='door';
+d.innerHTML='<div class="plate">DOOR '+(i+1)+'</div><div class="frame"><div class="lamp"></div><div class="gap"><div class="behind"><span>'+m.ic+'</span></div><div class="panel l"></div><div class="panel r"></div><svg class="lock" viewBox="0 0 24 24" width="34" height="34"><path d="M7 10V8a5 5 0 0110 0v2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/></svg></div></div><div class="nm">'+m.n+'</div><div class="state"></div>';
+d.onclick=()=>{sel=i;paint();beep(300,.06,'square',.03)};$('doors').appendChild(d);doors.push(d)});
+function paint(){doors.forEach((d,i)=>{d.classList.toggle('open',i<open);d.classList.toggle('cur',i===open);d.classList.toggle('sel',i===sel);d.querySelector('.state').textContent=i<open?'OPEN':i===open?'LOCKED - ENTER CODE':'SEALED'});
+$('prog').textContent='DOORS '+open+' / 5';$('crewname').textContent=(get('crew')||'').toUpperCase();term()}
+function term(){const T=$('term'),m=M[sel],cur=sel===open&&open<5;
+T.innerHTML='<div class="hd"><span>&gt; DOOR '+(sel+1)+' OF 5<span class="cursor">_</span></span><span class="tag">'+m.s+'</span></div><h2>'+m.n+'</h2><div class="story">'+m.t+'</div>'+
+(cur?'<div class="keypad"><input id="code" placeholder="'+m.ph+'" autocomplete="off" spellcheck="false"><button id="go">UNLOCK</button></div><div class="msg" id="msg"></div>':sel<open?'<div class="okline">DOOR OPEN - mission logged.</div>':'<div class="sealedline">SEALED - open Door '+(open+1)+' first.</div>');
+if(!end){const g=document.createElement('div');g.id='gate';g.innerHTML='<h2>MISSION CONSOLE OFFLINE</h2><div>Wait for your instructor to say <b>GO</b>.</div><input id="crew" placeholder="Your crew name" maxlength="24"><button id="start">START OXYGEN TIMER</button>';T.appendChild(g);
+$('crew').value=get('crew')||'';$('start').onclick=()=>{put('crew',$('crew').value.trim());end=Date.now()+4800000;put('end',end);beep(440,.15);beep(660,.15,'sine',.05,.15);beep(880,.3,'sine',.05,.3);paint();tick()}}
+else if(cur){const i=$('code');i.onkeydown=e=>{if(e.key==='Enter')tryCode()};$('go').onclick=tryCode}}
+function tryCode(){const v=$('code').value,m=M[open];const ok=m.h?hash(v)===m.h:/^[0-9a-f]{7}$/i.test(v.trim());
+if(!ok){$('msg').textContent='ACCESS DENIED';const T=$('term'),d=doors[open];T.classList.remove('shake');d.classList.remove('deny');void T.offsetWidth;T.classList.add('shake');d.classList.add('deny');beep(150,.35,'sawtooth',.05);setTimeout(()=>{T.classList.remove('shake');d.classList.remove('deny')},600);return}
+const was=open;open++;put('open',open);beep(660,.15);beep(880,.3,'sine',.05,.12);beep(1320,.4,'sine',.04,.28);
+document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),750);paint();
+if(open>=5){put('left',Math.max(0,Math.round((end-Date.now())/1000)));setTimeout(finale,1700)}
+else setTimeout(()=>{sel=open;paint();doors[open].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},1500)}
+function tick(){if(!end)return;const s=Math.max(0,Math.round((end-Date.now())/1000));$('clock').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+$('fill').style.width=(s/48)+'%';const f=1-s/4800;$('alt').textContent=Math.round(400*(s/4800))+' km';document.getElementById('planet').style.setProperty('--rise',(f*24).toFixed(1)+'vh');
+document.body.classList.toggle('alert',s>0&&s<=600&&open<5);if(s===0)$('clock').style.color='#ff5d73';
+[[1800,'30 MINUTES OF OXYGEN LEFT'],[600,'10 MINUTES - RED ALERT'],[300,'5 MINUTES - HURRY']].forEach(w=>{if(s<=w[0]&&s>w[0]-4&&!warned[w[0]]&&open<5){warned[w[0]]=1;toast(w[1])}});
+if(s===0&&!warned.z&&open<5){warned.z=1;toast('OXYGEN DEPLETED - tell your instructor')}}
+$('mute').onclick=()=>{muted=!muted;put('snd',muted?'0':'1');$('mute').textContent=muted?'SOUND OFF':'SOUND ON';beep(600,.1)};$('mute').textContent=muted?'SOUND OFF':'SOUND ON';
+function finale(){const left=+(get('left')||0);$('finmsg').textContent=((get('crew')||'Your crew')+' escaped Station Nocturne with '+String(left/60|0)+':'+String(left%60).padStart(2,'0')+' of oxygen to spare.');$('fin').classList.add('on');document.body.classList.remove('alert');
+[392,523,659,784,1047].forEach((f,i)=>beep(f,.4,'triangle',.05,i*.18));setTimeout(confetti,5600)}
+$('closefin').onclick=()=>$('fin').classList.remove('on');
+function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:150},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,w:5+Math.random()*6,r:Math.random()*6,c:['#7ee7ff','#ffd166','#5ee6a0','#ff5d73','#fff'][Math.random()*5|0]}));
+(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.r+=.1;p.x+=Math.sin(p.r);x.fillStyle=p.c;x.fillRect(p.x,p.y,p.w,p.w*.6)});if($('fin').classList.contains('on')&&P.some(p=>p.y<c.height))requestAnimationFrame(f)})()}
+const cv=$('stars'),cx=cv.getContext('2d');let W,H,S=[],sh=null;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;S=Array.from({length:Math.min(260,W*H/5500|0)},()=>({x:Math.random()*W,y:Math.random()*H*.9,z:Math.random()*2+.3,t:Math.random()*6}))}
+function loop(t){cx.clearRect(0,0,W,H);cx.fillStyle='#fff';for(const s of S){s.x-=s.z*.1;if(s.x<0)s.x=W;cx.globalAlpha=.3+.7*(.5+.5*Math.sin(t/700+s.t))*(s.z/2.3);cx.fillRect(s.x,s.y,s.z,s.z)}
+if(!sh&&Math.random()<.004)sh={x:Math.random()*W,y:Math.random()*H*.4,l:0};
+if(sh){sh.x-=14;sh.y+=5;sh.l++;cx.globalAlpha=Math.max(0,1-sh.l/30);cx.strokeStyle='#bfeaff';cx.lineWidth=2;cx.beginPath();cx.moveTo(sh.x,sh.y);cx.lineTo(sh.x+60,sh.y-22);cx.stroke();if(sh.l>30)sh=null}
+requestAnimationFrame(loop)}
+addEventListener('resize',rs);rs();requestAnimationFrame(loop);
+setInterval(tick,500);paint();tick();if(open>=5)setTimeout(finale,300);
+</script></body></html>
